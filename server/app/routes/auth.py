@@ -6,6 +6,6 @@ auth_bp = Blueprint('auth', __name__, url_prefix='/authentication')
 def login():
     pass
 
-@auth_bp.post('signup')
+@auth_bp.post('/signup')
 def signup():
     pass
