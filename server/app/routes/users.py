@@ -13,7 +13,7 @@ def get_user():
     pass
 
 # UPDATE
-@users_bp.post("")
+@users_bp.put("")
 def update_user():
     pass
 

@@ -1,14 +1,56 @@
-from extensions import db
-from utils import get_current_user_id, hash_password, verify_password, create_token
-from models.users import Users
-
 from flask import request, jsonify
 
-class UsersController:
-    # Create a new user
-    # Get one user by ID
-    # Get all users
-    # update user
-    # delete user
+from extensions import db
+from utils.auth import get_current_user_id, hash_password, verify_password, create_token
+from models.users import Users
+from schemas.users_schema import user_schema
 
-    pass
+class UsersController:
+    # Create a new user - Confirm schema-> Hash pass-> Create user-> Add to db
+    def create_user(cls, data):
+        payload = user_schema.load(data)
+        if payload:
+            payload['password'] = hash_password(payload['password'])
+            new_user = Users(**payload)
+            db.session.add(new_user)
+            db.session.commit()
+            return jsonify(new_user), 200
+        return jsonify({"message": "Inavlid data in request"}), 400
+
+    # Get one user by ID
+    def get_user(cls, input_id):
+        return Users.query.filter_by(id=input_id).first(), 200
+    
+    # Get all users
+    def all_users(cls):
+        return Users.query.all(), 200
+
+    # update user
+    def update_user(cls, data):
+        payload = user_schema.load(data)
+        if payload:
+            user = Users.query.filter_by(email=payload['email']).first()
+            user.name = payload['name']
+            user.email = payload['email']
+            user.password_hash = hash_password(payload['password'])
+            db.session.commit()
+            return user
+        return jsonify({"message": "Invalid data in request"}), 400     
+
+    # delete user
+    def delete_user(cls, input_id):
+        user = get_current_user_id(input_id)
+        if user:
+            db.session.delete(user)
+            db.session.commit()
+            return jsonify({"message": "User deleted successfully"})
+        return jsonify({"message": "User not found"}), 404
+        
+    # check login details
+    def verify_user(cls, data):
+        payload = user_schema.load(data)
+        if payload:
+            user = Users.query.filter_by(email=payload['email']).first()
+            if user.password == verify_password(payload['password_hash']):
+                return jsonify({f"message": "Welcome back {user.name}"})
+        return jsonify({"message": "Invalid password or email"})
