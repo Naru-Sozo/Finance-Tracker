@@ -1,11 +1,13 @@
-from flask import request, jsonify
+from flask import jsonify
 
 from extensions import db
-from utils.auth import get_current_user_id, hash_password, verify_password, create_token
+from utils.auth import get_current_user_id, hash_password, verify_password
 from models.users import Users
 from schemas.users_schema import user_schema
 
 class UsersController:
+    current_user = get_current_user_id
+
     # Create a new user - Confirm schema-> Hash pass-> Create user-> Add to db
     def create_user(cls, data):
         payload = user_schema.load(data)
@@ -18,8 +20,8 @@ class UsersController:
         return jsonify({"message": "Inavlid data in request"}), 400
 
     # Get one user by ID
-    def get_user(cls, input_id):
-        return Users.query.filter_by(id=input_id).first(), 200
+    def get_user(cls):
+        return Users.query.filter_by(id=cls.current_user).first(), 200
     
     # Get all users
     def all_users(cls):
@@ -38,8 +40,8 @@ class UsersController:
         return jsonify({"message": "Invalid data in request"}), 400     
 
     # delete user
-    def delete_user(cls, input_id):
-        user = get_current_user_id(input_id)
+    def delete_user(cls):
+        user = Users.query.filter_by(id=cls.current_user).first()
         if user:
             db.session.delete(user)
             db.session.commit()
