@@ -53,6 +53,6 @@ class UsersController:
         payload = user_schema.load(data)
         if payload:
             user = Users.query.filter_by(email=payload['email']).first()
-            if user.password == verify_password(payload['password_hash']):
+            if verify_password(user.password, payload['password_hash']):
                 return jsonify({f"message": "Welcome back {user.name}"})
         return jsonify({"message": "Invalid password or email"})
