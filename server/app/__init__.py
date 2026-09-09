@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from .extensions import db, jwt, cors, ma
 from .models import *
 from .routes.health import health_bp
+from .routes.users import users_bp
 
 load_dotenv("app/.env")
 migrate = Migrate()
@@ -27,6 +28,7 @@ def create_app(test_config=None):
     cors.init_app(app)
     ma.init_app(app)
 
-    app.register_blueprint(health_bp)    
+    app.register_blueprint(health_bp)
+    app.register_blueprint(users_bp)    
 
     return app

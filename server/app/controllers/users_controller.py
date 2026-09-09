@@ -1,4 +1,5 @@
 from flask import jsonify
+from flask_jwt_extended import create_access_token
 
 from extensions import db
 from utils.auth import get_current_user_id, hash_password, verify_password
@@ -6,7 +7,7 @@ from models.users import Users
 from schemas.users_schema import user_schema
 
 class UsersController:
-    current_user = get_current_user_id
+    current_user = get_current_user_id()
 
     # Create a new user - Confirm schema-> Hash pass-> Create user-> Add to db
     def create_user(cls, data):
@@ -39,7 +40,7 @@ class UsersController:
             return user
         return jsonify({"message": "Invalid data in request"}), 400     
 
-    # delete user
+    # delete current-user
     def delete_user(cls):
         user = Users.query.filter_by(id=cls.current_user).first()
         if user:
@@ -47,6 +48,14 @@ class UsersController:
             db.session.commit()
             return jsonify({"message": "User deleted successfully"})
         return jsonify({"message": "User not found"}), 404
+
+    # delete user (Admin)
+    # def admin_delete_user(cls, user_id):
+    #     user = Users.query.filter_by(id=user_id).first()
+    #     if user:
+    #         db.session.delete(user)
+    #         db.session.commit()
+    #         return jsonify({"message": "User deleted successfully"})
         
     # check login details
     def verify_user(cls, data):
@@ -54,5 +63,10 @@ class UsersController:
         if payload:
             user = Users.query.filter_by(email=payload['email']).first()
             if verify_password(user.password, payload['password_hash']):
-                return jsonify({f"message": "Welcome back {user.name}"})
+                token = create_access_token(identity=str(user.id), additional_claims={
+                                'email': user.email,
+                                'id': user.id,
+                                'name': user.name
+                            })
+                return jsonify({f"message": "Login successful. Welcome back {user.name}", 'token': token})
         return jsonify({"message": "Invalid password or email"})
