@@ -2,7 +2,7 @@ from extensions import ma
 from models.users import Users
 
 from marshmallow.validate import Email
-from marshmallow import EXCLUDE, pre_load
+from marshmallow import EXCLUDE, pre_load, fields
 
 class UsersSchema(ma.SQLAlchemyAutoSchema):
     class Meta:
@@ -26,3 +26,6 @@ class UserLoginSchema(UsersSchema):
         if data and 'email' in data and isinstance(data['email'], str):
             data['email'] = data['email'].strip().lower()
         return data
+
+class UserCreateSchema(UsersSchema):
+    password = fields.String(load_only=True, required=True)

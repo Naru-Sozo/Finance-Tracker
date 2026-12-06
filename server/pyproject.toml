@@ -4,3 +4,6 @@ extend-exclude = ["migrations"]
 
 [tool.ruff.lint]
 select = ["F"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
